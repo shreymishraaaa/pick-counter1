@@ -1,4 +1,5 @@
-# Render Blueprint: the app and its database, both on the free plan.
+# Render Blueprint: the app on the free plan. The database is created separately,
+# because Render allows only one free database per workspace.
 services:
   - type: web
     name: bag-counter
@@ -7,14 +8,8 @@ services:
     region: singapore
     healthCheckPath: /healthz
     envVars:
+      # Both are typed into Render; never write them here.
       - key: APP_PASSWORD
-        sync: false          # Render asks for it; never write it here
-      - key: BAGCOUNT_DB_URL
-        fromDatabase:
-          name: bag-counter-db
-          property: connectionString
-databases:
-  - name: bag-counter-db
-    plan: free
-    region: singapore
-    ipAllowList: []          # reachable only from inside Render
+        sync: false
+      - key: BAGCOUNT_DB_URL   # postgresql://user:password@host/database
+        sync: false

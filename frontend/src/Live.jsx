@@ -92,7 +92,7 @@ export default function Live({ live, deliveryId, onBack }) {
             <Stat label="Unloaded (truck to warehouse)" value={t.unloaded} tone="text-ok" /><Stat label="Loaded (warehouse to truck)" value={t.loaded} tone="text-ok" />
             <Stat label="Expected" value={t.expected} />
             {done ? <Stat label="Missing" value={t.missing} tone={t.missing ? 'text-bad' : ''} /> : <Stat label="Remaining" value={t.remaining} />}
-            <Stat label="Net transferred" value={t.net} /><Stat label="Extra" value={t.extra} tone={t.extra ? 'text-warn' : ''} />
+            {d.operation === 'bidirectional' ? <Stat label="Total moved (both ways)" value={t.moved} /> : <Stat label="Net transferred" value={t.net} />}<Stat label="Extra" value={t.extra} tone={t.extra ? 'text-warn' : ''} />
           </div>
           <div className="panel !p-3">
             <div className="flex justify-between text-sm mb-2"><span>Completion</span><b className="tabular-nums">{t.completion}%</b></div>
@@ -140,7 +140,7 @@ export default function Live({ live, deliveryId, onBack }) {
             else needName(() => post(`/deliveries/${did}/corrections`, { direction: v.direction, delta: +v.delta, reason: v.reason, operator: me }))
           }}>
             <h3 className="text-lg font-semibold">{{ fix: 'Manual correction', reset: 'Reset all counts to zero?', complete: 'Complete this delivery?' }[dialog]}</h3>
-            {dialog === 'complete' && <p className="text-sm">Expected {t.expected}, counted {Math.max(t.net, 0)}. {t.pending > 0 && <span className="text-warn">{t.pending} events still need review and are not counted. </span>}You cannot reopen it.</p>}
+            {dialog === 'complete' && <p className="text-sm">Expected {t.expected}, counted {t.moved}{d.operation === 'bidirectional' ? ' (loaded and unloaded together)' : ''}. {t.pending > 0 && <span className="text-warn">{t.pending} events still need review and are not counted. </span>}You cannot reopen it.</p>}
             {dialog === 'reset' && <p className="text-sm">Events and evidence stay in the history. The reset is recorded.</p>}
             {dialog === 'fix' && <><label className="block"><span className="cap">Direction</span><select className="field" name="direction" defaultValue={d.operation === 'loading' ? 'loading' : 'unloading'}><option value="unloading">Unloading</option><option value="loading">Loading</option></select></label>
               <label className="block"><span className="cap">Change (use a minus sign to subtract)</span><input className="field" name="delta" type="number" required autoFocus /></label></>}

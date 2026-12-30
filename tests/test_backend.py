@@ -172,6 +172,9 @@ def test_expected_versus_actual():
     assert compute(500, "unloading", 0, 480, False)["missing"] is None
     assert compute(500, "loading", 505, 0, True)["extra"] == 5
     assert compute(500, "unloading", 3, 503, True)["status"] == "matched"
+    both = compute(10, "bidirectional", 6, 4, True)          # both ways add up, neither cancels the other
+    assert (both["moved"], both["completion"], both["status"]) == (10, 100.0, "matched")
+    assert compute(10, "bidirectional", 6, 0, False)["remaining"] == 4
 
 
 def test_camera_disconnect_and_reconnect(monkeypatch):

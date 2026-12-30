@@ -57,6 +57,8 @@ Restart the app afterwards; it uses `models/bag_best.pt` automatically. If the M
 
 **When is a bag counted?** Each physical bag remembers the side it came from. It is counted once it has been clearly on the other side for several frames, has really travelled, and was carried (or moved on a conveyor). It then belongs to the new side, so carrying it back counts in the reverse direction and jitter on the line does nothing. Doubtful cases become *pending* and are not in the totals until a person approves them.
 
+**Both directions.** Loaded and unloaded bags are always counted separately. In a "Both directions" delivery they are added together and compared with the expected quantity; in a one-way delivery, bags going back are subtracted.
+
 **After a crash**, the session appears in Setup as interrupted. Files continue from the last saved frame. Live cameras continue from now: bags moved while the app was down are not seen.
 
 ## Useful commands

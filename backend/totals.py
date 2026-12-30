@@ -5,10 +5,11 @@ from database.models import CountingEvent, CountingSession, Delivery, ManualCorr
 
 
 def compute(expected: int, operation: str, loaded: int, unloaded: int, completed: bool, pending: int = 0) -> dict:
-    # Progress counts net movement in the delivery's own direction, so a bag
-    # carried back is subtracted. Bidirectional work is reported as unloading.
+    # One-way deliveries: progress is net movement in the delivery's own direction,
+    # so a bag carried back is subtracted. Both directions: every crossing is work
+    # done, so loaded and unloaded bags are added together.
     net = loaded - unloaded if operation == "loading" else unloaded - loaded
-    done = max(net, 0)
+    done = max(loaded + unloaded if operation == "bidirectional" else net, 0)
     gap = expected - done
     if not completed:
         status = "in_progress"
@@ -18,7 +19,7 @@ def compute(expected: int, operation: str, loaded: int, unloaded: int, completed
         status = "excess"
     else:
         status = "matched"
-    return {"expected": expected, "loaded": loaded, "unloaded": unloaded, "net": net, "remaining": max(gap, 0),
+    return {"expected": expected, "loaded": loaded, "unloaded": unloaded, "net": net, "moved": done, "remaining": max(gap, 0),
             # A shortage is only a fact once the operator closes the delivery.
             "missing": max(gap, 0) if completed else None, "extra": max(-gap, 0),
             "completion": round(100 * done / expected, 1) if expected else 0.0,

@@ -118,7 +118,7 @@ export default function Setup({ onStarted, active }) {
             {[['delivery_code', 'Delivery ID', true], ['truck_number', 'Truck number'], ['supplier', 'Supplier name'], ['bag_type', 'Bag type']].map(([n, l, r]) => (
               <label key={n} className="block"><span className="cap">{l}</span><input className="field" name={n} required={!!r} list={n === 'bag_type' ? 'types' : undefined} /></label>))}
             <datalist id="types">{['Cement', 'Rice', 'Fertilizer', 'Wheat', 'Industrial packaging'].map((t) => <option key={t}>{t}</option>)}</datalist>
-            <label className="block"><span className="cap">Expected quantity</span><input className="field" name="expected" type="number" min="1" required /></label>
+            <label className="block"><span className="cap">Expected quantity (for both directions: loaded + unloaded)</span><input className="field" name="expected" type="number" min="1" required /></label>
             <label className="block"><span className="cap">Operation</span><select className="field" name="operation"><option value="bidirectional">Both directions</option><option value="unloading">Unloading (truck to warehouse)</option><option value="loading">Loading (warehouse to truck)</option></select></label>
             <label className="block"><span className="cap">Date and time</span><input className="field" name="scheduled_at" type="datetime-local" /></label>
             </>}

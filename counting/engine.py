@@ -106,9 +106,10 @@ class Engine:
             a, b = lay.a, lay.b
             cv2.line(out, a.astype(int).tolist(), b.astype(int).tolist(), YELLOW, 3)
             mid, d = (a + b) / 2, (b - a) / (np.hypot(*(b - a)) + 1e-9)
-            to_b = np.array([-d[1], d[0]]) * -lay.sign         # arrow points A -> B
-            cv2.arrowedLine(out, mid.astype(int).tolist(), (mid + to_b * 50).astype(int).tolist(), GREEN, 3, tipLength=.35)
-            _label(out, "TRUCK", *(mid - to_b * 40).astype(int).tolist(), YELLOW)
+            to_b = np.array([-d[1], d[0]]) * -lay.sign         # points A -> B
+            for way in (50, -50):                              # bags are counted both ways
+                cv2.arrowedLine(out, mid.astype(int).tolist(), (mid + to_b * way).astype(int).tolist(), GREEN, 3, tipLength=.35)
+            _label(out, "TRUCK", *(mid - to_b * 70).astype(int).tolist(), YELLOW)
             _label(out, "WAREHOUSE", *(mid + to_b * 70).astype(int).tolist(), YELLOW)
         else:
             for (name, poly), col in zip(lay.polys.items(), (BLUE, GREEN)):

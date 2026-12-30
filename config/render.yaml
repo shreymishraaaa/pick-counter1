@@ -5,6 +5,8 @@ detector:
   # 480 with every 2nd frame: 3.5x less work than 640 with every frame, and still 9 of 9
   # and 6 of 6 bags on the two test clips. 384 or every 3rd frame missed bags.
   imgsz: 480
+counting:
+  confirm_frames: 2        # only every 2nd frame is seen, so 3 missed some bags
 video:
   file_stride: 2
   max_width: 960

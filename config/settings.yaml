@@ -1,0 +1,77 @@
+# All tunable values live here. No thresholds are hidden in the source code.
+detector:
+  backend: auto            # auto | custom | openvocab | coco
+                           # auto = custom model if the file exists, else openvocab
+  custom_weights: models/bag_best.pt
+  pilot: true              # shows a warning; set to false once accuracy is proven on new videos
+  openvocab_weights: models/yoloe-26s-seg.pt
+  coco_weights: models/yolo26s.pt
+  # Text prompts for the open-vocabulary model, mapped to our three classes.
+  prompts:
+    person: [person]
+    # Tested on the few real clips available: "pillow" was the only word that
+    # found stacked white sacks (and only at imgsz 1280). "cement bag" gave only
+    # false hits. This is a stopgap until models/bag_best.pt exists.
+    bag: [sack, flour sack, rice bag, pillow]
+    truck: [truck]
+  device: auto             # auto | mps | cpu | cuda
+  imgsz: 960               # measured on the M5: yolo26s 59 FPS, yoloe-26s 40 FPS
+  iou_nms: 0.6
+  # Must stay <= tracker.low_thresh: ByteTrack re-uses weak detections.
+  conf: {person: 0.25, bag: 0.10, truck: 0.35}
+pose:
+  enabled: false           # adds a second model; helps when boxes are ambiguous
+  weights: models/yolo26n-pose.pt
+  every_n_frames: 3
+tracker:
+  high_thresh: 0.30
+  low_thresh: 0.10
+  new_track_thresh: 0.35
+  match_thresh: 0.85
+  buffer_seconds: 1.5      # how long ByteTrack keeps a vanished object
+association:
+  min_overlap: 0.5         # share of the bag box that lies in the worker's reach
+  expand_side: 0.25        # reach = person box widened by this share per side
+  expand_top: 0.45         # ... and raised by this share (head loads)
+  hold_seconds: 3.0        # a worker may pause this long and still be "carrying"
+motion:
+  window_seconds: 1.0
+  min_move_bag_diag: 0.35  # moved less than this (in bag diagonals) = stationary
+counting:
+  mode: bidirectional      # loading | unloading | bidirectional
+  confirm_frames: 3        # frames needed inside a zone before it is believed
+  margin_frac: 0.012       # hysteresis, share of the frame diagonal
+  min_travel_bag_diag: 0.8 # minimum travel from origin before a count
+  min_carried_ratio: 0.3   # share of travel frames with a carrier
+  allow_unattended_motion: true  # conveyor belts: bag moves with no worker
+  min_event_conf: 0.30     # below this the event goes to manual review
+  stitch_seconds: 2.0      # rejoin a lost bag with a new track ID
+  stitch_bag_diag: 1.2     # confident rejoin distance
+  stitch_still_bag_diag: 0.4 # a bag that was lying still must reappear in place
+  stitch_loose_factor: 2.0 # up to this x further = rejoin but flag for review
+  lost_at_line_seconds: 0.5 # moving bag vanished at the line for this long = review
+  lost_at_line_bag_diag: 1.0 # how close to the line counts as "at the line"
+  line_end_bag_diag: 0.4   # a bag may pass this far beyond the end of the line and still count
+  duplicate_seconds: 1.0
+  duplicate_iou: 0.55
+  jump_bag_diag: 2.5       # a bigger one-frame jump means the ID was stolen
+display:
+  details: false           # true = IDs, confidence and state on every object
+  trail_seconds: 0.8       # length of the line behind a moving bag
+video:
+  max_width: 1280          # larger frames are shrunk before processing
+  file_realtime: true      # play files at normal speed; false = as fast as possible
+  file_stride: 1           # process every Nth frame of files
+  reconnect_seconds: 3
+  max_reconnects: 100
+  stream_fps: 60           # upper limit of the preview; 60 = show every frame of a 30 FPS video
+  stream_width: 960
+evidence:
+  dir: evidence
+  clip: true
+  clip_seconds_before: 2.0
+  clip_seconds_after: 1.0
+  clip_width: 640
+database:
+  # The BAGCOUNT_DB_URL environment variable overrides this.
+  url: postgresql+psycopg://bagcount@127.0.0.1:5440/bagcount

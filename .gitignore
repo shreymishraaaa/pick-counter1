@@ -1,0 +1,15 @@
+.venv/
+node_modules/
+frontend/dist/
+__pycache__/
+.pytest_cache/
+database/pgdata/
+models/*
+runs/
+videos/*
+evidence/*
+datasets/*
+.env
+.DS_Store
+
+training/colab/*.zip

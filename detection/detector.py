@@ -16,8 +16,12 @@ from dataclasses import dataclass
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
 import numpy as np
-import torch
-from ultralytics import YOLO
+
+try:
+    import torch
+    from ultralytics import YOLO
+except ModuleNotFoundError:      # small server: the exported ONNX model is used instead
+    torch = YOLO = None
 
 from config.loader import resolve
 
@@ -44,6 +48,8 @@ class Detections:
 def pick_device(wanted: str = "auto") -> str:
     if wanted != "auto":
         return wanted
+    if torch is None:
+        return "cpu"
     if torch.backends.mps.is_available():
         return "mps"
     return "cuda" if torch.cuda.is_available() else "cpu"
@@ -55,12 +61,16 @@ class Detector:
         self.device = pick_device(cfg["device"])
         backend = cfg["backend"]
         if backend == "auto":
-            backend = "custom" if resolve(cfg["custom_weights"]).exists() else "openvocab"
+            backend = "custom" if self._file("custom").exists() else "openvocab"
         self.backend = backend
-        weights = resolve(cfg[f"{backend}_weights"])
+        weights = self._file(backend)
         if not weights.exists():
             raise FileNotFoundError(f"Model file missing: {weights}. Run: python scripts/download_models.py")
-        self.model = YOLO(str(weights))
+        if YOLO is None:
+            from detection.onnx_model import OnnxModel
+            self.model = OnnxModel(str(weights))
+        else:
+            self.model = YOLO(str(weights))
         if backend == "openvocab":
             names, targets = [], []
             for cls, prompts in cfg["prompts"].items():
@@ -76,6 +86,10 @@ class Detector:
         if CLASSES.index("bag") not in self.id_map.values():
             raise ValueError(f"{weights.name} has no bag class. Its classes: {self.model.names}")
         self.min_conf = np.array([cfg["conf"][c] for c in CLASSES])
+
+    def _file(self, backend: str):
+        path = resolve(self.cfg[f"{backend}_weights"])
+        return path if YOLO else path.with_suffix(".onnx")
 
     def _set_prompts(self, names: list[str]) -> None:
         """Turn prompts into embeddings once, then cache them on disk so the
@@ -95,17 +109,22 @@ class Detector:
 
     def __call__(self, frame: np.ndarray) -> Detections:
         c = self.cfg
+        if YOLO is None:
+            boxes, conf, raw = self.model(frame, c["imgsz"], float(self.min_conf.min()))
+            known = np.isin(raw, list(self.id_map))
+            return self._clean(boxes[known], conf[known], raw[known])
         # agnostic_nms: "sack" and "rice bag" on the same object become one box.
         r = self.model.predict(frame, imgsz=c["imgsz"], conf=float(self.min_conf.min()), iou=c["iou_nms"],
                                device=self.device, verbose=False,
                                classes=list(self.id_map))[0]
         b = r.boxes
-        raw = b.cls.cpu().numpy().astype(int)
+        return self._clean(b.xyxy.cpu().numpy(), b.conf.cpu().numpy(), b.cls.cpu().numpy().astype(int))
+
+    def _clean(self, boxes, conf, raw) -> Detections:
         cls = np.array([self.id_map[i] for i in raw], dtype=int)
-        boxes, conf = b.xyxy.cpu().numpy(), b.conf.cpu().numpy()
         keep = conf >= self.min_conf[cls] if len(cls) else np.zeros(0, bool)
         boxes, conf, cls = boxes[keep], conf[keep], cls[keep]
-        keep = dedupe(boxes, conf, cls, c["iou_nms"])
+        keep = dedupe(boxes, conf, cls, self.cfg["iou_nms"])
         return Detections(boxes[keep], conf[keep], cls[keep])
 
 

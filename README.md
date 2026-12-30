@@ -82,9 +82,15 @@ MacBook Air M5, 1280x720 clip, whole engine, 60 frames per row (29 December 2026
 
 The complete app with drawing, evidence and database ran at about 37 FPS with yoloe-26s at 960.
 
+## Put it on Render (free plan)
+
+`render.yaml` describes the app and its database. In Render: **New** > **Blueprint** > choose this repository > enter `APP_PASSWORD` > **Apply**. Sign in with any user name and that password.
+
+The server uses `config/render.yaml` and `models/bag_best.onnx`, without PyTorch. After promoting a new model, run `python -m training.export_onnx` and push the new file. The free plan is a demo only: about 4 seconds per frame or slower, uploaded videos and evidence pictures are lost on every restart, and webcams cannot be used.
+
 ## Limits
 
-- The app runs one session at a time and has no login. It listens only on this Mac; do not expose it to a network as is.
+- The app runs one session at a time. Without `APP_PASSWORD` it has no login and listens only on this Mac; set the password before exposing it to a network.
 - Camera passwords are hidden from the browser but stored as plain text in the local database.
 - Bags fully hidden from the camera cannot be counted.
 - Sample clips in `videos/samples` come from mixkit.co (Mixkit licence) and contain no sack loading.

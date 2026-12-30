@@ -10,7 +10,6 @@ import numpy as np
 from counting.counter import CARRIED, LOADING, STACKED, STATIONARY, UNLOADING, BagCounter, CountEvent
 from counting.geometry import Layout
 from detection.detector import Detector
-from detection.pose import PoseEstimator
 from tracking.camera_motion import CameraMotion
 from tracking.tracker import MultiClassTracker
 
@@ -32,7 +31,10 @@ class Engine:
     def __init__(self, cfg: dict, layout: dict, size: tuple[int, int], fps: float, detector: Detector | None = None):
         self.cfg, self.size = cfg, size
         self.detector = detector or Detector(cfg["detector"])
-        self.pose = PoseEstimator(cfg["pose"], cfg["detector"]["device"]) if cfg["pose"]["enabled"] else None
+        self.pose = None
+        if cfg["pose"]["enabled"]:
+            from detection.pose import PoseEstimator     # needs PyTorch, so only loaded when used
+            self.pose = PoseEstimator(cfg["pose"], cfg["detector"]["device"])
         self.tracker = MultiClassTracker(cfg["tracker"], fps)
         self.counter = BagCounter(cfg, self._layout(layout))
         self.camera = CameraMotion()

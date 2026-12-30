@@ -5,6 +5,7 @@ import asyncio
 import csv
 import io
 import json
+import os
 import re
 import subprocess
 import uuid
@@ -12,6 +13,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 import cv2
 from fastapi import FastAPI, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
@@ -20,6 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from backend.auth import HEALTH, PasswordGate
 from backend.runner import Runner
 from backend.totals import delivery_totals
 from config.loader import ROOT, load_settings
@@ -43,6 +46,14 @@ async def lifespan(_):
 
 
 app = FastAPI(title="Bag counter", lifespan=lifespan)
+app.add_middleware(PasswordGate)
+
+
+@app.get(HEALTH)
+def health():
+    """Lets the hosting service see that the app is up; needs no password."""
+    return {"ok": True}
+
 
 Kind = Literal["webcam", "usb", "file", "rtsp", "stream"]
 Direction = Literal["loading", "unloading"]
@@ -466,7 +477,9 @@ async def stream(request: Request):
 async def ws(sock: WebSocket):
     # Other websites open in the same browser must not read the feed.
     origin = sock.headers.get("origin", "")
-    if origin and not re.match(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$", origin):
+    # With a password set, the app's own public address is fine too.
+    own = os.environ.get("APP_PASSWORD") and urlsplit(origin).netloc == sock.headers.get("host")
+    if origin and not own and not re.match(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$", origin):
         await sock.close(code=1008)
         return
     await sock.accept()

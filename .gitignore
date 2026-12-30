@@ -13,3 +13,4 @@ datasets/*
 .DS_Store
 
 training/colab/*.zip
+!models/bag_best.onnx

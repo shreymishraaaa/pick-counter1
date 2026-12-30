@@ -1,6 +1,7 @@
 """Loads config/settings.yaml into a plain dictionary."""
 import copy
 import os
+import re
 from pathlib import Path
 
 import yaml
@@ -17,8 +18,10 @@ def deep_merge(base: dict, extra: dict) -> dict:
 
 def load_settings(overrides: dict | None = None) -> dict:
     cfg = yaml.safe_load((ROOT / "config" / "settings.yaml").read_text())
-    if os.environ.get("BAGCOUNT_DB_URL"):
-        cfg["database"]["url"] = os.environ["BAGCOUNT_DB_URL"]
+    if os.environ.get("BAGCOUNT_SETTINGS"):    # a second file that replaces some values
+        cfg = deep_merge(cfg, yaml.safe_load((ROOT / os.environ["BAGCOUNT_SETTINGS"]).read_text()))
+    if os.environ.get("BAGCOUNT_DB_URL"):      # hosting services leave out the driver name
+        cfg["database"]["url"] = re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", os.environ["BAGCOUNT_DB_URL"])
     return deep_merge(cfg, overrides or {})
 
 

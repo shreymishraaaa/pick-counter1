@@ -1,0 +1,17 @@
+*
+!frontend
+frontend/node_modules
+frontend/dist
+!config
+!detection
+!tracking
+!counting
+!database
+database/pgdata
+!backend
+!scripts
+!models
+models/*
+!models/bag_best.onnx
+!requirements-render.txt
+**/__pycache__

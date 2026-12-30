@@ -1,0 +1,11 @@
+# Lighter settings for a small server without a graphics chip.
+# Used when BAGCOUNT_SETTINGS=config/render.yaml; they replace settings.yaml values.
+detector:
+  backend: custom
+  imgsz: 640
+video:
+  max_width: 960
+  stream_fps: 5
+  stream_width: 640
+evidence:
+  clip: false              # pictures only; video clips need too much memory

@@ -86,7 +86,7 @@ The complete app with drawing, evidence and database ran at about 37 FPS with yo
 
 Create a free PostgreSQL database first, for example at neon.tech, and copy its connection address. In Render: **New** > **Blueprint** > choose this repository > enter `APP_PASSWORD` and `BAGCOUNT_DB_URL` (the address) > **Apply**. Sign in with any user name and that password.
 
-The server uses `config/render.yaml` and `models/bag_best.onnx`, without PyTorch. After promoting a new model, run `python -m training.export_onnx` and push the new file. The free plan is a demo only: about 4 seconds per frame or slower, uploaded videos and evidence pictures are lost on every restart, and webcams cannot be used.
+The server uses `config/render.yaml` and `models/bag_best.onnx`, without PyTorch. After promoting a new model, run `python -m training.export_onnx` and push the new file. The free plan is a demo only: uploaded videos play many times slower than normal, uploaded videos and evidence pictures are lost on every restart, and webcams cannot be used.
 
 ## Limits
 

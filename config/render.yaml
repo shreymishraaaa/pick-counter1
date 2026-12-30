@@ -2,8 +2,11 @@
 # Used when BAGCOUNT_SETTINGS=config/render.yaml; they replace settings.yaml values.
 detector:
   backend: custom
-  imgsz: 640
+  # 480 with every 2nd frame: 3.5x less work than 640 with every frame, and still 9 of 9
+  # and 6 of 6 bags on the two test clips. 384 or every 3rd frame missed bags.
+  imgsz: 480
 video:
+  file_stride: 2
   max_width: 960
   stream_fps: 5
   stream_width: 640
